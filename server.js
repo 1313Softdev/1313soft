@@ -9,8 +9,9 @@ const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
 const fs = require('node:fs');
-if (fs.existsSync('.env')) {
-  for (const line of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
+const envFile = path.join(__dirname, '.env');
+if (fs.existsSync(envFile)) {
+  for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
     const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/.exec(line);
     if (m && !Object.hasOwn(process.env, m[1])) {
       process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
@@ -271,7 +272,7 @@ app.use((_req, res) => res.status(404).render('error', { message: 'Page not foun
 app.use((error, _req, res, next) => {
   if (res.headersSent) return next(error);
   const status = error instanceof multer.MulterError ? 400 : error.status || 500;
-  if (status >= 500) console.error(error.code || error.name);
+  if (status >= 500) console.error(error.code || error.name, error.message);
   res.status(status).render('error', { message: status >= 500 ? 'The website is temporarily unavailable.' : error.message });
 });
 
