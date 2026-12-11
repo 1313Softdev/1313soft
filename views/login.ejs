@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin sign-in | 1313 Software Developers</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/site.css"><link rel="icon" type="image/png" href="/logo.png"><link rel="apple-touch-icon" href="/logo.png"></head>
+<body class="auth"><main class="card form auth-card"><a class="brand" href="/"><img class="brand-logo" src="/logo.png" alt="" width="40" height="40"><span>1313 Software Developers</span></a><h1 class="admin-title">Admin sign-in</h1>
+<% if (error) { %><p class="notice" role="alert"><%= error %></p><% } %>
+<form class="form nested" method="post" action="/admin/login"><input type="hidden" name="csrf" value="<%= token %>">
+<label>Username<input name="email" type="text" autocomplete="username" required maxlength="254"></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+<button class="button">Sign in</button></form></main></body></html>

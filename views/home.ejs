@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= s.title %></title>
+<meta name="description" content="<%= s.description %>">
+<meta property="og:title" content="<%= s.title %>"><meta property="og:description" content="<%= s.description %>"><meta property="og:type" content="website">
+<% if (s.keywords) { %><meta name="keywords" content="<%= s.keywords %>"><% } %>
+<% if (s.canonical) { %><link rel="canonical" href="<%= s.canonical %>"><meta property="og:url" content="<%= s.canonical %>"><% } %>
+<% if (s.socialImage) { %><meta property="og:image" content="<%= s.socialImage %>"><% } %>
+<% if (s.verification) { %><meta name="google-site-verification" content="<%= s.verification %>"><% } %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<% if (s.publisher) { %><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= s.publisher %>" crossorigin="anonymous"></script><% } %>
+</head><body>
+<header class="site-header"><div class="wrap nav">
+<a class="brand" href="/"><img class="brand-logo" src="/logo.png" alt="" width="40" height="40"><span><%= s.company %></span></a>
+<nav class="site-nav" aria-label="Main navigation">
+<button class="menu-button button secondary small" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu" aria-expanded="false" aria-label="Toggle navigation menu">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span>Menu</span>
+</button>
+<div id="site-menu" class="site-menu" popover="auto"><a href="#services">Services</a><a href="#software">Our Clients</a><a href="#about">About</a><a class="button small" href="#contact">Get in touch</a></div>
+</nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-showcase">
+<div class="hero-head">
+<p class="eyebrow">AI &amp; SOFTWARE DEVELOPMENT SERVICES</p>
+<h1 class="hero-promise">Your Website Brings In Leads. <span>AI Helps You Follow Up.</span></h1>
+</div>
+<div class="hero-foot">
+<p class="lede hero-lede">1313 Software Developers builds websites that capture enquiries, AI chatbots that answer common questions, and custom software that keeps every lead and follow-up in one place.</p>
+<p class="hero-services">Website Development · AI Chatbots · Workflow Automation · Custom Software</p>
+<div class="actions hero-actions"><a class="button" href="#contact">Discuss Your Project <span aria-hidden="true">↗</span></a><a class="button secondary" href="#software">Explore Live Demos</a></div>
+</div>
+</div></section>
+<section class="wrap section" id="services"><p class="eyebrow">OUR SERVICES</p><h2>Software for the way you work</h2>
+<div class="grid"><% s.services.split(/\r?\n/).map(line => line.trim()).filter(Boolean).forEach((service, index) => {
+const lower = service.toLowerCase();
+const bgKind = /bill|account|invoice|finance|tax|erp/.test(lower) ? 'billing'
+  : /crm|auto|ai|bot|workflow|lead/.test(lower) ? 'automation'
+  : /web|saas|app|cloud|software|dev/.test(lower) ? 'web'
+  : /mlm|network|referral|matrix/.test(lower) ? 'network'
+  : /block|crypto|web3|chain/.test(lower) ? 'blockchain'
+  : /blog|business|site|seo|portal/.test(lower) ? 'business'
+  : ['billing','automation','web','network','blockchain','business'][index % 6];
+%>
+<article class="card service service--<%= bgKind %>"><div><span class="icon" aria-hidden="true"><%= ['▤','⌁','◈','⌘','◇','▱'][index % 6] %></span><h3><%= service %></h3></div><a class="button small service-demo" href="#software">View Demo <span aria-hidden="true">↗</span></a></article>
+<% }); %></div></section>
+<% if (s.publisher && s.adSlot) { %><div class="wrap"><ins class="adsbygoogle" style="display:block" data-ad-client="<%= s.publisher %>" data-ad-slot="<%= s.adSlot %>" data-ad-format="auto" data-full-width-responsive="true"></ins></div><script defer src="/ads.js"></script><% } %>
+<section class="alternate" id="software"><div class="wrap section"><p class="eyebrow">OUR CLIENTS</p><h2>Our Clients</h2>
+<% if (!products.length) { %><p class="muted">Contact us to see our client work.</p><% } %>
+<div class="clients-list"><% for (const product of products) {
+const src = product.image_type ? '/product-image/' + product.id : product.image_url; %>
+<details class="card client-item">
+<summary class="client-row">
+<div class="client-row-main">
+<% if (src) { %><img class="client-thumb" src="<%= src %>" alt="" width="48" height="48" loading="lazy"><% } else { %><span class="icon client-thumb-icon" aria-hidden="true">◈</span><% } %>
+<div class="client-row-text"><h3><%= product.name %></h3><% if (product.category) { %><span class="eyebrow client-cat"><%= product.category %></span><% } %></div>
+</div>
+<span class="client-chevron" aria-hidden="true">▾</span>
+</summary>
+<div class="client-panel">
+<% if (src) { %><img class="client-image" src="<%= src %>" alt="<%= product.name %>" loading="lazy"><% } else { %><div class="product-art client-image" aria-hidden="true">◈</div><% } %>
+<div class="client-panel-body">
+<% if (product.category) { %><p class="eyebrow"><%= product.category %></p><% } %>
+<h3><%= product.name %></h3>
+<p class="muted preserve"><%= product.description %></p>
+<a class="button small" href="<%= product.url %>" target="_blank" rel="noopener noreferrer">Open project <span aria-hidden="true">↗</span></a>
+</div>
+</div>
+</details>
+<% } %></div></div></section>
+<section class="wrap section" id="about"><p class="eyebrow">ABOUT US</p><h2><%= s.company %></h2><p class="lede preserve"><%= s.about %></p></section>
+<section class="alternate" id="contact"><div class="wrap section contact-layout"><div class="contact-side"><p class="eyebrow">CONTACT US</p><h2>Tell us what you need</h2>
+<% if (s.publicEmail || s.phone || s.address || s.facebook || s.instagram || s.youtube || s.linkedin || s.whatsapp) { %>
+<div class="card contact-info">
+<% if (s.publicEmail) { %><div class="contact-row"><span class="eyebrow">Email</span><a class="text-link" href="mailto:<%= s.publicEmail %>"><%= s.publicEmail %></a></div><% } %>
+<% if (s.phone) { %><div class="contact-row"><span class="eyebrow">Phone</span><a class="text-link" href="tel:<%= s.phone.replace(/\s+/g, '') %>"><%= s.phone %></a></div><% } %>
+<% if (s.address) { %><div class="contact-row"><span class="eyebrow">Address</span><p class="muted preserve"><%= s.address %></p></div><% } %>
+<% const waHref = s.whatsapp ? (/^https?:/i.test(s.whatsapp) ? s.whatsapp : 'https://wa.me/' + s.whatsapp.replace(/\D+/g, '')) : '';
+const socials = [
+  ['Facebook', s.facebook, '<path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z"/>'],
+  ['Instagram', s.instagram, '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2"/>'],
+  ['YouTube', s.youtube, '<path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 0 0 2.42 7.2 28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 0 0 1.94-1.94A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.2V8.8L15.6 12 10 15.2Z"/>'],
+  ['LinkedIn', s.linkedin, '<path d="M6.94 8.5H3.56V19.5h3.38V8.5ZM5.25 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm15.25 9.1c0-3.02-1.61-4.43-3.76-4.43-1.73 0-2.51.95-2.94 1.62V8.5h-3.36c.04.95 0 11 0 11h3.36v-6.14c0-.33.02-.66.12-.9.26-.66.86-1.34 1.87-1.34 1.32 0 1.85 1.01 1.85 2.49V19.5h3.36v-6.9Z"/>'],
+  ['WhatsApp', waHref, '<path d="M12 2a10 10 0 0 0-8.54 15.2L2 22l4.94-1.42A10 10 0 1 0 12 2Zm5.47 14.12c-.23.65-1.35 1.24-1.87 1.31-.48.07-1.08.1-1.75-.11-.4-.13-.92-.3-1.59-.59-2.8-1.2-4.63-4.01-4.77-4.2-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .4-.06.63.48.23.56.79 1.93.86 2.07.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.29-.12.57.16.28.73 1.2 1.56 1.94 1.07.95 1.98 1.25 2.26 1.39.28.14.45.12.61-.07.17-.19.7-.82.89-1.1.19-.28.38-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.69-.16 1.34Z"/>']
+].filter(([, url]) => url); %>
+<% if (socials.length) { %><div class="contact-row"><span class="eyebrow">Connect</span><div class="social-links"><% for (const [label, url, icon] of socials) { %><a class="button secondary small social-btn social-btn--<%= label.toLowerCase() %>" href="<%= url %>" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><%- icon %></svg><span><%= label %></span></a><% } %></div></div><% } %>
+</div>
+<% } %></div>
+<form class="card form" method="post" action="/contact">
+<% if (status) { %><p class="notice" role="status"><%= {sent:'Your enquiry was emailed to our team.', saved:'Your enquiry was saved for our team.', failed:'Your enquiry was saved. Email delivery could not be completed.'}[status] %></p><% } %>
+<label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
+<label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label>How can we help?<textarea name="message" maxlength="4000" rows="5" required></textarea></label>
+<button class="button">Send enquiry <span aria-hidden="true">↗</span></button></form></div></section>
+</main><footer><div class="wrap footer"><span>© <%= new Date().getFullYear() %> <%= s.company %></span><a href="/admin">Admin</a></div></footer>
+<script defer src="/nav.js"></script></body></html>

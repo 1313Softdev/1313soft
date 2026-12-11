@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard | <%= s.company %></title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/site.css"><link rel="icon" type="image/png" href="/logo.png"><link rel="apple-touch-icon" href="/logo.png"></head>
+<body><header class="site-header"><div class="wrap nav"><a class="brand" href="/admin"><img class="brand-logo" src="/logo.png" alt="" width="40" height="40"><span><%= s.company %></span></a><nav aria-label="Dashboard actions"><a href="/">View website ↗</a><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="<%= token %>"><button class="button secondary small">Sign out</button></form></nav></div></header>
+<main class="wrap section"><p class="eyebrow">1313 SOFTWARE DEVELOPERS</p><h1 class="admin-title">Website dashboard</h1>
+<div class="dashboard"><nav class="sidebar" aria-label="Dashboard sections">
+<% const nav = {website:'Website content',seo:'Search and sharing',email:'Contact and email',ads:'Advertising',products:'Software demos',inbox:'Enquiries'}; %>
+<% for (const [id, title] of Object.entries(nav)) { %><a href="/admin?section=<%= id %>" <% if (id === section) { %>aria-current="page"<% } %>><%= title %></a><% } %></nav>
+<div class="panel"><h2><%= nav[section] %></h2>
+<% if (saved) { %><p class="notice" role="status">Changes saved.</p><% } %>
+<% if (groups[nav[section]]) { %>
+<% if (section === 'email') { %><p class="muted"><%= smtp ? 'SMTP is configured. Set the private recipient to receive new enquiries by email.' : 'SMTP is not configured. New enquiries will appear in Enquiries.' %></p><% } %>
+<% if (section === 'ads') { %><p class="muted">A publisher ID loads AdSense on the website. Add a slot ID for the in-page placement. AdMob settings are stored here for your mobile app integration.</p><% } %>
+<form class="form card" method="post" action="/admin/settings"><input type="hidden" name="csrf" value="<%= token %>"><input type="hidden" name="section" value="<%= section %>">
+<% for (const key of groups[nav[section]]) { const [label, , max] = fields[key]; %>
+<label><%= label %>
+<% if (['intro','about','services','description','address'].includes(key)) { %><textarea name="<%= key %>" maxlength="<%= max %>" rows="<%= key === 'services' ? 6 : 3 %>"><%= s[key] %></textarea>
+<% } else if (key === 'smtpPassword') { %><input name="<%= key %>" maxlength="<%= max %>" type="password" autocomplete="new-password" placeholder="<%= hasSmtpPassword ? 'Saved (leave blank to keep)' : 'Enter SMTP / Gmail App Password' %>">
+<% } else { %><input name="<%= key %>" maxlength="<%= max %>" value="<%= s[key] %>" type="<%= ['canonical','socialImage','admob','facebook','instagram','youtube','linkedin'].includes(key) ? 'url' : ['publicEmail','contactEmail','smtpFrom'].includes(key) ? 'email' : 'text' %>" <% if (['company','headline','title'].includes(key)) { %>required<% } %>><% } %>
+</label><% } %><button class="button">Save changes</button></form>
+<% if (section === 'ads' && s.admob) { %><p><a class="text-link" href="<%= s.admob %>" target="_blank" rel="noopener noreferrer">Open AdMob reference ↗</a></p><% } %>
+<% } else if (section === 'products') { %>
+<details class="card form" open><summary>Add a software demo</summary><%- include('product-form', { product: {} }) %></details>
+<% for (const product of products) { %><details class="card form"><summary><%= product.name %> · <%= product.published ? 'Published' : 'Draft' %></summary>
+<%- include('product-form', { product }) %>
+<form method="post" action="/admin/products/<%= product.id %>/delete"><input type="hidden" name="csrf" value="<%= token %>"><button class="button secondary small" data-confirm="Delete this software demo?">Delete demo</button></form>
+</details><% } %>
+<% } else { %>
+<% if (!enquiries.length) { %><p class="muted">No enquiries yet.</p><% } else { %><p class="muted">Showing the latest <%= enquiries.length %> enquiries.</p><% } %>
+<% for (const enquiry of enquiries) { %><details class="card form"><summary><%= enquiry.name %> · <%= enquiry.is_read ? 'Read' : 'Unread' %> · <%= enquiry.delivery %> · <%= enquiry.created_at.toISOString().slice(0,10) %></summary>
+<p>From <a class="text-link" href="mailto:<%= enquiry.email %>"><%= enquiry.email %></a></p>
+<p>Recipient <%= enquiry.recipient || 'Unassigned' %></p><p class="preserve"><%= enquiry.message %></p>
+<div class="actions">
+<form method="post" action="/admin/enquiries/<%= enquiry.id %>/read"><input type="hidden" name="csrf" value="<%= token %>"><button class="button small"><%= enquiry.is_read ? 'Mark unread' : 'Mark as read' %></button></form>
+<form method="post" action="/admin/enquiries/<%= enquiry.id %>/delete"><input type="hidden" name="csrf" value="<%= token %>"><button class="button secondary small" data-confirm="Delete this enquiry?">Delete enquiry</button></form>
+</div></details><% } %>
+<% } %>
+</div></div></main><script defer src="/admin.js"></script></body></html>

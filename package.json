@@ -1,0 +1,26 @@
+{
+  "name": "1313-website",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "password:hash": "node scripts/password.js"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.6",
+    "nodemailer": "^10.6.6"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true
+}

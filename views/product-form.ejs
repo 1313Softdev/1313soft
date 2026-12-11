@@ -1,0 +1,11 @@
+<form class="form nested" method="post" action="/admin/products" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="<%= token %>"><input type="hidden" name="id" value="<%= product.id || '' %>">
+<label>Software name<input name="name" maxlength="120" value="<%= product.name || '' %>" required></label>
+<label>Category<input name="category" maxlength="80" value="<%= product.category || '' %>"></label>
+<label>Description<textarea name="description" maxlength="2000" rows="3" required><%= product.description || '' %></textarea></label>
+<label>Demo URL<input name="url" type="url" maxlength="2048" value="<%= product.url || '' %>"></label>
+<label>Image URL<input name="image_url" type="url" maxlength="2048" value="<%= product.image_url || '' %>"></label>
+<label>Upload image (PNG, JPEG or WebP, up to 10 MB)<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+<% if (product.image_type) { %><label class="check"><input type="checkbox" name="removeImage"> Remove current uploaded image</label><% } %>
+<label class="check"><input type="checkbox" name="published" <% if (product.published) { %>checked<% } %>> Publish on website</label>
+<button class="button">Save demo</button></form>
