@@ -8,7 +8,15 @@ const { randomBytes, scryptSync, timingSafeEqual, createHash, createHmac } = req
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
-if (require('node:fs').existsSync('.env')) process.loadEnvFile('.env');
+const fs = require('node:fs');
+if (fs.existsSync('.env')) {
+  for (const line of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
+    const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/.exec(line);
+    if (m && !Object.hasOwn(process.env, m[1])) {
+      process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+    }
+  }
+}
 const env = process.env;
 const app = express();
 const production = env.NODE_ENV === 'production';
@@ -275,6 +283,6 @@ async function start() {
   } catch (error) {
     if (error.code !== 'ER_DUP_FIELDNAME') throw error;
   }
-  app.listen(Number(env.PORT || 3000), () => console.log('1313 Software Developers is ready.'));
+  app.listen(Number(env.PORT || 3000), () => console.log('1313 Software Developers is ready on port', env.PORT || 3000));
 }
 start().catch(error => { console.error('Startup failed:', error.code || error.message); process.exit(1); });
