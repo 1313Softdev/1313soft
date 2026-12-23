@@ -125,6 +125,10 @@ app.get('/', async (req, res) => {
   const [products] = await db.query('SELECT id,name,category,description,url,image_url,image_type FROM products WHERE published=1 ORDER BY id DESC');
   res.render('home', { s, products, status: ['sent','saved','failed'].includes(req.query.contact) ? req.query.contact : '' });
 });
+app.get('/blockchain-development', async (req, res) => {
+  const s = await getSettings();
+  res.render('blockchain', { s, status: ['sent','saved','failed'].includes(req.query.contact) ? req.query.contact : '' });
+});
 app.get('/product-image/:id', async (req, res) => {
   const [rows] = await db.execute('SELECT image_data,image_type FROM products WHERE id=? AND published=1', [req.params.id]);
   if (!rows[0]?.image_data) return res.sendStatus(404);
@@ -133,23 +137,33 @@ app.get('/product-image/:id', async (req, res) => {
 app.post('/contact', limited(5, 15 * 60000), async (req, res) => {
   const name = clean(req.body, 'name', 120);
   const from = clean(req.body, 'email', 254);
-  const message = clean(req.body, 'message', 4000);
-  if (req.body.website) return res.redirect(303, '/#contact');
-  requireInput(name && email(from) && message, 'Enter your name, a valid email address and a message.');
+  const phone = clean(req.body, 'phone', 40);
+  const countryCode = clean(req.body, 'countryCode', 10);
+  const service = clean(req.body, 'service', 120);
+  const rawMessage = clean(req.body, 'message', 3500);
+  const returnTo = req.body.returnTo === '/blockchain-development' ? '/blockchain-development' : '/';
+  const anchor = returnTo === '/blockchain-development' ? '#quote-form' : '#contact';
+  if (req.body.website) return res.redirect(303, `${returnTo}${anchor}`);
+  requireInput(name && email(from) && rawMessage, 'Enter your name, a valid email address and a message.');
+  const extra = [
+    phone ? `Phone: ${countryCode ? countryCode + ' ' : ''}${phone}` : '',
+    service ? `Service: ${service}` : ''
+  ].filter(Boolean).join('\n');
+  const message = extra ? `${extra}\n\n${rawMessage}` : rawMessage;
   const s = await getSettings();
   const { contactEmail } = s;
   const [result] = await db.execute('INSERT INTO enquiries (name,email,message,recipient) VALUES (?,?,?,?)', [name, from, message, contactEmail]);
   const activeMailer = createMailer(s);
-  if (!activeMailer || !contactEmail) return res.redirect(303, '/?contact=saved#contact');
+  if (!activeMailer || !contactEmail) return res.redirect(303, `${returnTo}?contact=saved${anchor}`);
   try {
-    const delivery = await activeMailer.transport.sendMail({ from: activeMailer.from, to: contactEmail, replyTo: from, subject: 'New website enquiry', text: `Name: ${name}\nEmail: ${from}\n\n${message}` });
+    const delivery = await activeMailer.transport.sendMail({ from: activeMailer.from, to: contactEmail, replyTo: from, subject: service ? `New enquiry: ${service}` : 'New website enquiry', text: `Name: ${name}\nEmail: ${from}\n\n${message}` });
     if (!delivery.accepted.length) throw new Error('Recipient rejected');
   } catch {
     await db.execute("UPDATE enquiries SET delivery='failed' WHERE id=?", [result.insertId]);
-    return res.redirect(303, '/?contact=failed#contact');
+    return res.redirect(303, `${returnTo}?contact=failed${anchor}`);
   }
   await db.execute("UPDATE enquiries SET delivery='sent' WHERE id=?", [result.insertId]);
-  res.redirect(303, '/?contact=sent#contact');
+  res.redirect(303, `${returnTo}?contact=sent${anchor}`);
 });
 
 app.use('/admin', (_req, res, next) => { res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex'); next(); });
